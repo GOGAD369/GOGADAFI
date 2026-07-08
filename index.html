@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GoGadAFI — Luxury Indian Fashion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #090805;
+      --surface:    #111009;
+      --surface-2:  #1a1710;
+      --cream:      #ebe0c8;
+      --cream-dim:  #9c8d74;
+      --gold:       #c9a84c;
+      --gold-light: #e5c466;
+      --gold-faint: rgba(201,168,76,0.07);
+      --gold-border:rgba(201,168,76,0.22);
+      --border:     rgba(235,224,200,0.09);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'Jost', Georgia, serif;
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 72px;
+    }
+
+    /* ── Canvas ── */
+    #particle-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.6rem 4rem;
+      background: linear-gradient(to bottom, rgba(9,8,5,0.96) 0%, transparent 100%);
+      backdrop-filter: blur(0px);
+    }
+
+    .nav-logo {
+      background: none;
+      border: none;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 300;
+      font-size: 1.3rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--cream);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .nav-logo span { color: var(--gold); }
+
+    .nav-links {
+      display: flex;
+      gap: 2.8rem;
+      list-style: none;
+    }
+
+    .nav-links button {
+      background: none;
+      border: none;
+      color: var(--cream-dim);
+      font-family: 'Jost', sans-serif;
+      font-weight: 400;
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 0;
+      position: relative;
+      transition: color 0.3s;
+    }
+
+    .nav-links button::after {
+      content: '';
+      position: absolute;
+      bottom: -3px; left: 0;
+      width: 0; height: 1px;
+      background: var(--gold);
+      transition: width 0.3s ease;
+    }
+
+    .nav-links button:hover,
+    .nav-links button.active { color: var(--gold-light); }
+
+    .nav-links button.active::after,
+    .nav-links button:hover::after { width: 100%; }
+
+    /* ── Page transitions ── */
+    #app { position: relative; z-index: 1; }
+
+    .page { display: none; }
+
+    .page.active {
+      display: block;
+      animation: pg-in 0.45s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    .page.exiting {
+      display: block;
+      animation: pg-out 0.25s ease forwards;
+    }
+
+    @keyframes pg-in {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pg-out {
+      from { opacity: 1; }
+      to   { opacity: 0; }
+    }
+
+    /* ── Shared ── */
+    .gold-divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold-border), transparent);
+      margin: 0 4rem;
+    }
+
+    .section-eyebrow {
+      font-size: 0.63rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.55rem;
+    }
+
+    .page-eyebrow {
+      font-size: 0.63rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.1rem;
+    }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      background: var(--gold);
+      color: var(--bg);
+      border: none;
+      padding: 0.88rem 2.6rem;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.25s, transform 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--gold-light);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: none;
+      color: var(--cream-dim);
+      border: 1px solid var(--gold-border);
+      padding: 0.88rem 2.6rem;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 0.25s, border-color 0.25s, transform 0.2s;
+    }
+
+    .btn-ghost:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    /* ═══════════════════════════════════════
+       HOME — HERO
+    ═══════════════════════════════════════ */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-ghost {
+      position: absolute;
+      right: -3vw;
+      top: 50%;
+      transform: translateY(-52%);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 36vw;
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(201,168,76,0.05);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .hero-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.63rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 2.2rem;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 3rem;
+      height: 1px;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .hero-headline {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 300;
+      font-size: clamp(3.6rem, 7.5vw, 7.5rem);
+      line-height: 1.06;
+      color: var(--cream);
+      max-width: 15ch;
+      text-wrap: balance;
+      margin-bottom: 1.6rem;
+    }
+
+    .hero-headline em {
+      color: var(--gold);
+      font-style: normal;
+    }
+
+    .hero-sub {
+      font-size: 0.88rem;
+      font-weight: 300;
+      color: var(--cream-dim);
+      max-width: 40ch;
+      line-height: 1.85;
+      margin-bottom: 3rem;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1.4rem;
+      align-items: center;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.8rem;
+      left: 4rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      color: var(--cream-dim);
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .scroll-track {
+      width: 3rem;
+      height: 1px;
+      background: var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scroll-track::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--gold);
+      animation: scroll-run 2.4s ease infinite;
+    }
+
+    @keyframes scroll-run {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(200%); }
+    }
+
+    /* ── Featured ── */
+    .featured {
+      padding: 6rem 4rem 7rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 3.5rem;
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 400;
+      font-size: 2.3rem;
+      color: var(--cream);
+      line-height: 1.15;
+    }
+
+    .view-all-btn {
+      background: none;
+      border: none;
+      color: var(--cream-dim);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.67rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0;
+      transition: color 0.3s;
+      white-space: nowrap;
+    }
+
+    .view-all-btn::after {
+      content: '→';
+      transition: transform 0.3s;
+    }
+
+    .view-all-btn:hover { color: var(--gold); }
+    .view-all-btn:hover::after { transform: translateX(4px); }
+
+    .cards-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.8rem;
+    }
+
+    /* ── Product card ── */
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.3s;
+      transform-style: preserve-3d;
+      will-change: transform;
+      position: relative;
+    }
+
+    .product-card:hover { border-color: var(--gold-border); }
+
+    .card-image {
+      aspect-ratio: 3/4;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-art {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-art svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      background: var(--gold);
+      color: var(--bg);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.56rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.28rem 0.7rem;
+      z-index: 2;
+    }
+
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(9,8,5,0.88) 0%, transparent 55%);
+      opacity: 0;
+      transition: opacity 0.38s;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 1.4rem;
+      z-index: 3;
+    }
+
+    .product-card:hover .card-overlay { opacity: 1; }
+
+    .card-view-btn {
+      background: none;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 0.58rem 1.6rem;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    .card-view-btn:hover {
+      background: var(--gold);
+      color: var(--bg);
+    }
+
+    .card-shine {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 50%),
+        rgba(201,168,76,0.1) 0%,
+        transparent 55%
+      );
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 1;
+    }
+
+    .product-card:hover .card-shine { opacity: 1; }
+
+    .card-info {
+      padding: 1.1rem 1.4rem 1.5rem;
+    }
+
+    .card-category {
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.35rem;
+    }
+
+    .card-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 400;
+      font-size: 1.1rem;
+      color: var(--cream);
+      line-height: 1.3;
+      margin-bottom: 0.45rem;
+    }
+
+    .card-price {
+      font-size: 0.82rem;
+      color: var(--cream-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── Statement ── */
+    .statement {
+      padding: 7rem 4rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7rem;
+      align-items: center;
+    }
+
+    .statement-quote {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 300;
+      font-size: clamp(1.85rem, 3.2vw, 3rem);
+      line-height: 1.38;
+      color: var(--cream);
+      text-wrap: balance;
+    }
+
+    .statement-quote cite {
+      display: block;
+      font-style: normal;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 1.6rem;
+    }
+
+    .statement-body p {
+      font-size: 0.88rem;
+      line-height: 1.92;
+      color: var(--cream-dim);
+      margin-bottom: 1.1rem;
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-brand {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 300;
+      letter-spacing: 0.3em;
+      font-size: 1.05rem;
+      color: var(--cream-dim);
+      text-transform: uppercase;
+    }
+
+    .footer-copy {
+      font-size: 0.67rem;
+      color: var(--cream-dim);
+      opacity: 0.45;
+      letter-spacing: 0.05em;
+    }
+
+    /* ═══════════════════════════════════════
+       COLLECTIONS PAGE
+    ═══════════════════════════════════════ */
+    .collections-header {
+      padding: 10rem 4rem 3.5rem;
+    }
+
+    .page-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 300;
+      font-style: italic;
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      color: var(--cream);
+      line-height: 1.08;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 0.35rem;
+      padding: 2rem 4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .filter-btn {
+      background: none;
+      border: 1px solid transparent;
+      color: var(--cream-dim);
+      padding: 0.5rem 1.25rem;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.67rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.28s;
+    }
+
+    .filter-btn:hover {
+      color: var(--cream);
+      border-color: var(--gold-border);
+    }
+
+    .filter-btn.active {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.4rem;
+      padding: 3rem 4rem 6rem;
+    }
+
+    /* ═══════════════════════════════════════
+       CONTACT PAGE
+    ═══════════════════════════════════════ */
+    .contact-wrap {
+      padding: 10rem 4rem 5rem;
+      min-height: 100vh;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 8rem;
+      margin-top: 4.5rem;
+    }
+
+    .contact-headline {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 300;
+      font-style: italic;
+      font-size: clamp(2.8rem, 4.5vw, 4.2rem);
+      color: var(--cream);
+      line-height: 1.12;
+      margin-bottom: 3.5rem;
+      text-wrap: balance;
+    }
+
+    .contact-item { margin-bottom: 2.2rem; }
+
+    .contact-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.45rem;
+    }
+
+    .contact-value {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.15rem;
+      color: var(--cream);
+      line-height: 1.55;
+    }
+
+    .contact-value a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.25s;
+    }
+
+    .contact-value a:hover { color: var(--gold); }
+
+    /* Form */
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .form-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .form-input,
+    .form-textarea {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--cream);
+      padding: 0.88rem 1.15rem;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 300;
+      outline: none;
+      transition: border-color 0.28s;
+      width: 100%;
+    }
+
+    .form-input::placeholder,
+    .form-textarea::placeholder {
+      color: var(--cream-dim);
+      opacity: 0.45;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus { border-color: var(--gold); }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 8.5rem;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 1024px) {
+      .product-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 780px) {
+      nav { padding: 1.2rem 1.5rem; }
+
+      .hero { padding: 7rem 1.5rem 3rem; min-height: auto; }
+      .hero-ghost { display: none; }
+      .scroll-hint { left: 1.5rem; }
+
+      .featured,
+      .statement { padding: 4rem 1.5rem; }
+
+      .gold-divider { margin: 0 1.5rem; }
+
+      .cards-row,
+      .statement { grid-template-columns: 1fr; gap: 2rem; }
+
+      .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 2rem 1.5rem 4rem;
+        gap: 1rem;
+      }
+
+      .filter-bar,
+      .collections-header { padding-left: 1.5rem; padding-right: 1.5rem; }
+
+      .contact-wrap { padding: 9rem 1.5rem 4rem; }
+      .contact-grid { grid-template-columns: 1fr; gap: 3.5rem; }
+
+      footer {
+        padding: 2rem 1.5rem;
+        flex-direction: column;
+        gap: 0.8rem;
+        text-align: center;
+      }
+    }
+
+    /* ── Road ── */
+    #road {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 72px;
+      background: #0d0c09;
+      border-top: 1.5px solid rgba(201,168,76,0.2);
+      z-index: 88;
+      overflow: hidden;
+    }
+
+    /* kerb / shoulder stripe */
+    #road::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 6px;
+      background: rgba(235,224,200,0.04);
+    }
+
+    /* scrolling centre dashes */
+    #road-dashes {
+      position: absolute;
+      top: 50%; left: -90px; right: 0;
+      height: 3px;
+      transform: translateY(-50%);
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(201,168,76,0.55) 0px, rgba(201,168,76,0.55) 44px,
+        transparent 44px, transparent 88px
+      );
+      animation: dashes-scroll var(--dash-spd, 0.7s) linear infinite;
+    }
+
+    @keyframes dashes-scroll {
+      from { transform: translateY(-50%) translateX(0); }
+      to   { transform: translateY(-50%) translateX(-88px); }
+    }
+
+    /* ── Truck (cursor-driven, always on road) ── */
+    #truck {
+      position: fixed;
+      bottom: 72px;
+      left: -160px;
+      width: 140px;
+      z-index: 90;
+      pointer-events: none;
+      will-change: left;
+    }
+
+    .truck-wheel {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: wheel-spin var(--wheel-spd, 0.45s) linear infinite;
+    }
+
+    @keyframes wheel-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .truck-puff {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: puff-out 0.65s ease-out infinite;
+    }
+    .truck-puff:nth-child(2) { animation-delay: 0.22s; }
+    .truck-puff:nth-child(3) { animation-delay: 0.44s; }
+
+    @keyframes puff-out {
+      0%   { opacity: 0.7;  transform: translate(0,0) scale(0.4); }
+      100% { opacity: 0;    transform: translate(-18px,-13px) scale(1.7); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<!-- Road strip -->
+<div id="road" aria-hidden="true">
+  <div id="road-dashes"></div>
+</div>
+
+<!-- Truck (cursor-tracked) -->
+<div id="truck" aria-hidden="true">
+  <svg viewBox="0 0 150 78" xmlns="http://www.w3.org/2000/svg" width="100%">
+    <!-- exhaust puffs rear-left -->
+    <circle class="truck-puff" cx="6" cy="46" r="4"/>
+    <circle class="truck-puff" cx="6" cy="46" r="3.2" fill="#ebe0c8"/>
+    <circle class="truck-puff" cx="6" cy="46" r="3.8" fill="#ebe0c8"/>
+    <!-- exhaust pipe stub -->
+    <rect x="3" y="44" width="8" height="5" rx="1" fill="none" stroke="#c9a84c" stroke-width="1.2"/>
+    <!-- cargo box -->
+    <rect x="12" y="14" width="74" height="42" fill="#1a1710" stroke="#c9a84c" stroke-width="1.5"/>
+    <!-- box detail lines -->
+    <line x1="12" y1="28" x2="86" y2="28" stroke="#c9a84c" stroke-width="0.5" opacity="0.4"/>
+    <text x="49" y="44" text-anchor="middle" fill="#ebe0c8"
+          font-family="Georgia,serif" font-size="7.5" letter-spacing="2">GOGADAFI</text>
+    <!-- cab -->
+    <path d="M86 56 L86 24 L106 24 L122 40 L122 56 Z"
+          fill="#1a1710" stroke="#c9a84c" stroke-width="1.5"/>
+    <!-- cab window -->
+    <path d="M89 28 L104 28 L116 40 L89 40 Z"
+          fill="rgba(235,224,200,0.15)" stroke="#ebe0c8" stroke-width="0.8"/>
+    <!-- headlight -->
+    <rect x="120" y="44" width="4" height="7" rx="1" fill="#c9a84c"/>
+    <!-- light beam -->
+    <path d="M124 45 L134 42 M124 48 L134 51" stroke="#c9a84c"
+          stroke-width="0.7" opacity="0.4"/>
+    <!-- chassis/floor -->
+    <line x1="12" y1="56" x2="122" y2="56" stroke="#c9a84c" stroke-width="2"/>
+    <!-- rear wheel -->
+    <g class="truck-wheel">
+      <circle cx="34" cy="63" r="10" fill="#0d0c09" stroke="#ebe0c8" stroke-width="1.5"/>
+      <circle cx="34" cy="63" r="3"  fill="#c9a84c"/>
+      <line x1="34" y1="55" x2="34" y2="71" stroke="#c9a84c" stroke-width="1.2"/>
+      <line x1="26" y1="63" x2="42" y2="63" stroke="#c9a84c" stroke-width="1.2"/>
+      <line x1="28.9" y1="56.9" x2="39.1" y2="69.1" stroke="#c9a84c" stroke-width="0.8"/>
+      <line x1="39.1" y1="56.9" x2="28.9" y2="69.1" stroke="#c9a84c" stroke-width="0.8"/>
+    </g>
+    <!-- front wheel -->
+    <g class="truck-wheel">
+      <circle cx="105" cy="63" r="10" fill="#0d0c09" stroke="#ebe0c8" stroke-width="1.5"/>
+      <circle cx="105" cy="63" r="3"  fill="#c9a84c"/>
+      <line x1="105" y1="55" x2="105" y2="71" stroke="#c9a84c" stroke-width="1.2"/>
+      <line x1="97"  y1="63" x2="113" y2="63" stroke="#c9a84c" stroke-width="1.2"/>
+      <line x1="99.9" y1="56.9" x2="110.1" y2="69.1" stroke="#c9a84c" stroke-width="0.8"/>
+      <line x1="110.1" y1="56.9" x2="99.9" y2="69.1" stroke="#c9a84c" stroke-width="0.8"/>
+    </g>
+  </svg>
+</div>
+
+<div id="app">
+  <nav>
+    <button class="nav-logo" onclick="navigate('home')">GoGad<span>AFI</span></button>
+    <ul class="nav-links">
+      <li><button onclick="navigate('home')"        data-page="home"        class="active">Home</button></li>
+      <li><button onclick="navigate('collections')" data-page="collections">Collections</button></li>
+      <li><button onclick="navigate('contact')"     data-page="contact">Contact</button></li>
+    </ul>
+  </nav>
+
+  <!-- ════════════════ HOME ════════════════ -->
+  <div class="page active" id="page-home">
+
+    <section class="hero">
+      <div class="hero-ghost" aria-hidden="true">G</div>
+
+      <div class="hero-eyebrow">New Collection &middot; 2026</div>
+
+      <h1 class="hero-headline">
+        Where India meets modern <em>luxury</em>
+      </h1>
+
+      <p class="hero-sub">
+        Garments born from India's textile traditions, reimagined for the contemporary wardrobe. Each piece carries the weight of heritage and the lightness of now.
+      </p>
+
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="navigate('collections')">Explore Collections</button>
+        <button class="btn-ghost"   onclick="navigate('contact')">Visit Us</button>
+      </div>
+
+      <div class="scroll-hint">
+        <span class="scroll-track"></span>
+        Scroll to discover
+      </div>
+    </section>
+
+    <div class="gold-divider"></div>
+
+    <section class="featured">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">Curated Selection</div>
+          <h2 class="section-title">Featured Pieces</h2>
+        </div>
+        <button class="view-all-btn" onclick="navigate('collections')">View all pieces</button>
+      </div>
+      <div class="cards-row" id="featured-cards"></div>
+    </section>
+
+    <div class="gold-divider"></div>
+
+    <section class="statement">
+      <blockquote class="statement-quote">
+        "Craftsmanship is not merely technique — it is the memory of hands, passed down through generations."
+        <cite>— The GoGadAFI Philosophy</cite>
+      </blockquote>
+      <div class="statement-body">
+        <p>Founded in the spirit of India's rich artisanal legacy, GoGadAFI bridges the space between ancestral craft and modern sensibility. Every thread is chosen with intention. Every silhouette shaped with care.</p>
+        <p>We collaborate with master weavers and embroiderers from across the subcontinent — from the zari workers of Varanasi to the block printers of Jaipur — to bring you pieces that are genuinely irreplaceable.</p>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-brand">GoGadAFI</div>
+      <div class="footer-copy">&copy; 2026 GoGadAFI. All rights reserved. India.</div>
+    </footer>
+  </div>
+
+  <!-- ════════════════ COLLECTIONS ════════════════ -->
+  <div class="page" id="page-collections">
+
+    <div class="collections-header">
+      <div class="page-eyebrow">GoGadAFI &middot; 2026</div>
+      <h1 class="page-title">The Collection</h1>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterProducts('all', this)">All Pieces</button>
+      <button class="filter-btn"        onclick="filterProducts('ethnic', this)">Ethnic</button>
+      <button class="filter-btn"        onclick="filterProducts('contemporary', this)">Contemporary</button>
+      <button class="filter-btn"        onclick="filterProducts('occasion', this)">Occasion Wear</button>
+    </div>
+
+    <div class="product-grid" id="product-grid"></div>
+
+    <footer>
+      <div class="footer-brand">GoGadAFI</div>
+      <div class="footer-copy">&copy; 2026 GoGadAFI. All rights reserved. India.</div>
+    </footer>
+  </div>
+
+  <!-- ════════════════ CONTACT ════════════════ -->
+  <div class="page" id="page-contact">
+    <div class="contact-wrap">
+
+      <div class="page-eyebrow">Reach Out</div>
+
+      <div class="contact-grid">
+        <div>
+          <h1 class="contact-headline">Let's create something beautiful together</h1>
+
+          <div class="contact-item">
+            <div class="contact-label">Phone</div>
+            <div class="contact-value">
+              <a href="tel:+919384926539">+91 93849 26539</a>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-label">Email</div>
+            <div class="contact-value">
+              <a href="mailto:hello@gogadafi.com">hello@gogadafi.com</a>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-label">Studio</div>
+            <div class="contact-value">
+              Mumbai, Maharashtra<br>India — 400 001
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-label">Studio Hours</div>
+            <div class="contact-value">
+              Monday – Saturday<br>10:00 AM – 7:00 PM IST
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-label">Follow</div>
+            <div class="contact-value">
+              <a href="#">@gogadafi</a> on Instagram
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <form class="contact-form" onsubmit="handleSubmit(event)">
+            <div class="form-group">
+              <label class="form-label" for="f-name">Full Name</label>
+              <input class="form-input" type="text" id="f-name" placeholder="Your name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-email">Email Address</label>
+              <input class="form-input" type="email" id="f-email" placeholder="your@email.com" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-phone">Phone (optional)</label>
+              <input class="form-input" type="tel" id="f-phone" placeholder="+91 XXXXX XXXXX">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-subject">Subject</label>
+              <input class="form-input" type="text" id="f-subject" placeholder="Custom order, enquiry, collaboration…" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-message">Message</label>
+              <textarea class="form-textarea" id="f-message" placeholder="Tell us what you have in mind…" required></textarea>
+            </div>
+            <button type="submit" class="btn-primary" id="form-submit">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="footer-brand">GoGadAFI</div>
+      <div class="footer-copy">&copy; 2026 GoGadAFI. All rights reserved. India.</div>
+    </footer>
+  </div>
+</div><!-- #app -->
+
+<script>
+/* ═══════════════════════════════════════════
+   PRODUCT DATA
+═══════════════════════════════════════════ */
+const PRODUCTS = [
+  {
+    id: 1, name: 'Indigo Silk Kurta',      category: 'ethnic',        label: 'Ethnic',
+    price: '₹8,500',  badge: 'Bestseller',
+    bg: 'linear-gradient(160deg,#131e38 0%,#0c1528 60%,#1e2d50 100%)',
+    stroke: '#4a6fa5', shape: 'kurta'
+  },
+  {
+    id: 2, name: 'Ivory Zardozi Shawl',    category: 'occasion',      label: 'Occasion Wear',
+    price: '₹12,000', badge: 'New',
+    bg: 'linear-gradient(160deg,#1c1912 0%,#130f08 60%,#24200f 100%)',
+    stroke: '#c9a84c', shape: 'shawl'
+  },
+  {
+    id: 3, name: 'Obsidian Evening Gown',  category: 'contemporary',  label: 'Contemporary',
+    price: '₹24,000', badge: '',
+    bg: 'linear-gradient(160deg,#111111 0%,#191919 100%)',
+    stroke: '#777', shape: 'gown'
+  },
+  {
+    id: 4, name: 'Saffron Lehenga Set',    category: 'occasion',      label: 'Occasion Wear',
+    price: '₹35,000', badge: 'Limited',
+    bg: 'linear-gradient(160deg,#3d1800 0%,#6a2e00 55%,#4a1e00 100%)',
+    stroke: '#e87d20', shape: 'lehenga'
+  },
+  {
+    id: 5, name: 'Midnight Velvet Blazer', category: 'contemporary',  label: 'Contemporary',
+    price: '₹18,500', badge: 'New',
+    bg: 'linear-gradient(160deg,#0b0b1c 0%,#161630 55%,#0c0c1e 100%)',
+    stroke: '#6060bb', shape: 'blazer'
+  },
+  {
+    id: 6, name: 'Pearl Georgette Saree',  category: 'ethnic',        label: 'Ethnic',
+    price: '₹15,000', badge: '',
+    bg: 'linear-gradient(160deg,#1c1915 0%,#2a241c 100%)',
+    stroke: '#c8b89a', shape: 'saree'
+  },
+  {
+    id: 7, name: 'Copper Brocade Jacket',  category: 'contemporary',  label: 'Contemporary',
+    price: '₹22,000', badge: 'Bestseller',
+    bg: 'linear-gradient(160deg,#221100 0%,#3a1e00 55%,#281400 100%)',
+    stroke: '#b87333', shape: 'jacket'
+  },
+  {
+    id: 8, name: 'Crimson Anarkali Suit',  category: 'ethnic',        label: 'Ethnic',
+    price: '₹19,500', badge: 'New',
+    bg: 'linear-gradient(160deg,#2e0000 0%,#4a0000 55%,#380000 100%)',
+    stroke: '#cc3333', shape: 'anarkali'
+  }
+];
+
+/* ═══════════════════════════════════════════
+   GARMENT LINE-ART SVGs
+═══════════════════════════════════════════ */
+function artSVG(shape, s) {
+  // s = stroke color
+  const v = 'viewBox="0 0 200 300"';
+  const ns = 'xmlns="http://www.w3.org/2000/svg"';
+  const base = `width="100%" height="100%" ${v} ${ns} style="position:absolute;inset:0;opacity:0.38"`;
+
+  const arts = {
+    kurta: `<svg ${base}>
+      <path d="M100 22 L62 62 L36 75 L36 95 L55 88 L55 270 L145 270 L145 88 L164 95 L164 75 L138 62 Z" fill="none" stroke="${s}" stroke-width="1.4"/>
+      <path d="M100 22 L90 70 M100 22 L110 70" stroke="${s}" stroke-width="0.8" opacity="0.5"/>
+      <line x1="68" y1="175" x2="132" y2="175" stroke="${s}" stroke-width="0.6" opacity="0.45"/>
+      <line x1="65" y1="198" x2="135" y2="198" stroke="${s}" stroke-width="0.6" opacity="0.45"/>
+      <line x1="62" y1="222" x2="138" y2="222" stroke="${s}" stroke-width="0.6" opacity="0.45"/>
+    </svg>`,
+
+    shawl: `<svg ${base}>
+      <path d="M28 75 Q100 55 172 75 L162 252 Q100 272 38 252 Z" fill="none" stroke="${s}" stroke-width="1.4"/>
+      <path d="M48 108 Q100 92 152 108" fill="none" stroke="${s}" stroke-width="0.9"/>
+      <path d="M44 140 Q100 124 156 140" fill="none" stroke="${s}" stroke-width="0.9"/>
+      <circle cx="78"  cy="175" r="2.5" fill="${s}" opacity="0.7"/>
+      <circle cx="100" cy="170" r="2.5" fill="${s}" opacity="0.7"/>
+      <circle cx="122" cy="175" r="2.5" fill="${s}" opacity="0.7"/>
+      <circle cx="89"  cy="192" r="1.8" fill="${s}" opacity="0.45"/>
+      <circle cx="111" cy="192" r="1.8" fill="${s}" opacity="0.45"/>
+      <circle cx="100" cy="208" r="1.8" fill="${s}" opacity="0.45"/>
+    </svg>`,
+
+    gown: `<svg ${base}>
+      <path d="M86 18 Q100 13 114 18 L118 95 L155 272 L45 272 L82 95 Z" fill="none" stroke="${s}" stroke-width="1.4"/>
+      <path d="M82 95 Q100 107 118 95" fill="none" stroke="${s}" stroke-width="1"/>
+      <line x1="100" y1="18" x2="100" y2="95" stroke="${s}" stroke-width="0.7" opacity="0.5"/>
+      <path d="M72 155 Q100 148 128 155" fill="none" stroke="${s}" stroke-width="0.6" opacity="0.4"/>
+      <path d="M62 210" fill="none" stroke="${s}" stroke-width="0.6" opacity="0.4"/>
+    </svg>`,
+
+    lehenga: `<svg ${base}>
+      <rect x="72" y="18" width="56" height="78" rx="0" fill="none" stroke="${s}" stroke-width="1.4"/>
+      <path d="M52 105 Q100 95 148 105 L168 272 L32 272 Z" fill="none" stroke="${s}" stroke-width="1.4"/>
+      <path d="M57 148 Q100 138 143 148" fill="none" stroke="${s}" stroke-width="0.85"/>
+      <path d="M48 192 Q100 180 152 192" fill="none" stroke="${s}" stroke-width="0.85"/>
+      <path d="M40 238 Q100 224 160 238" fill="none" stroke="${s}" stroke-width="0.85"/>
+    </svg>`,
+
+    blazer: `<svg ${base}>
+      <path d="M100 18 L68 52 L34 66 L34 245 L166 245 L166 66 L132 52 Z" fill="none" stroke="${s}" stroke-width="1.4"/>
+      <path d="M68 52 L48 58 L34 66" fill="none" stroke="${s}" stroke-width="1"/>
+      <path d="M132 52 L152 58 L166 66" fill="none" stroke="${s}" stroke-width="1"/>
+      <path d="M100 18 L94 82 L100 98 L106 82 Z" fill="none" stroke="${s}" stroke-width="0.9"/>
+      <line x1="34" y1="105" x2="166" y2="105" stroke="${s}" stroke-width="0.55" opacity="0.4"/>
+      <circle cx="100" cy="135" r="2"   fill="${s}" opacity="0.6"/>
+      <circle cx="100" cy="158" r="2"   fill="${s}" opacity="0.6"/>
+      <circle cx="100" cy="181" r="2"   fill="${s}" opacity="0.6"/>
+    </svg>`,
+
+    saree: `<svg ${base}>
+      <path d="M42 22 Q65 32 100 22 Q136 12 158 32 L153 272 L47 272 Z" fill="none" stroke="${s}" stroke-width="1.4"/>
+      <path d="M42 22 L58 272" stroke="${s}" stroke-width="0.9" opacity="0.45"/>
+      <path d="M50 65 Q72 54 100 65" fill="none" stroke="${s}" stroke-width="0.8"/>
+      <path d="M49 98 Q72 87 100 98"  fill="none" stroke="${s}" stroke-width="0.8"/>
+      <path d="M136 105 Q148 155 146 210" stroke="${s}" stroke-width="1.2" fill="none"/>
+      <path d="M130 108 Q142 158 140 213" stroke="${s}" stroke-width="0.6" fill="none" opacity="0.45"/>
+    </svg>`,
+
+    jacket: `<svg ${base}>
+      <path d="M100 18 L68 52 L32 68 L32 205 L168 205 L168 68 L132 52 Z" fill="none" stroke="${s}" stroke-width="1.4"/>
+      <path d="M68 52 L48 58 L32 68" fill="none" stroke="${s}" stroke-width="1"/>
+      <path d="M132 52 L152 58 L168 68" fill="none" stroke="${s}" stroke-width="1"/>
+      <line x1="100" y1="18" x2="100" y2="95" stroke="${s}" stroke-width="0.8"/>
+      <line x1="32"  y1="115" x2="168" y2="115" stroke="${s}" stroke-width="0.55" opacity="0.4"/>
+      <line x1="32"  y1="155" x2="168" y2="155" stroke="${s}" stroke-width="0.55" opacity="0.4"/>
+      <line x1="32"  y1="195" x2="168" y2="195" stroke="${s}" stroke-width="0.55" opacity="0.4"/>
+    </svg>`,
+
+    anarkali: `<svg ${base}>
+      <path d="M100 22 L78 55 L38 272 L162 272 L122 55 Z" fill="none" stroke="${s}" stroke-width="1.4"/>
+      <path d="M78 55 L55 62 L36 75 L46 128 L65 118 L68 82 Z" fill="none" stroke="${s}" stroke-width="1"/>
+      <path d="M122 55 L145 62 L164 75 L154 128 L135 118 L132 82 Z" fill="none" stroke="${s}" stroke-width="1"/>
+      <path d="M74 132 Q100 122 126 132" fill="none" stroke="${s}" stroke-width="0.85"/>
+      <path d="M63 175 Q100 163 137 175" fill="none" stroke="${s}" stroke-width="0.85"/>
+      <path d="M52 220 Q100 207 148 220" fill="none" stroke="${s}" stroke-width="0.85"/>
+    </svg>`
+  };
+
+  return arts[shape] || arts.kurta;
+}
+
+/* ═══════════════════════════════════════════
+   CARD BUILDER
+═══════════════════════════════════════════ */
+function buildCard(p) {
+  const card = document.createElement('div');
+  card.className = 'product-card';
+  card.dataset.category = p.category;
+
+  card.innerHTML = `
+    <div class="card-image">
+      <div class="card-art" style="background:${p.bg};">
+        ${artSVG(p.shape, p.stroke)}
+      </div>
+      ${p.badge ? `<div class="card-badge">${p.badge}</div>` : ''}
+      <div class="card-overlay">
+        <button class="card-view-btn">View Piece</button>
+      </div>
+      <div class="card-shine"></div>
+    </div>
+    <div class="card-info">
+      <div class="card-category">${p.label}</div>
+      <div class="card-name">${p.name}</div>
+      <div class="card-price">${p.price}</div>
+    </div>
+  `;
+
+  // 3D tilt + shine
+  card.addEventListener('mousemove', e => {
+    const r  = card.getBoundingClientRect();
+    const dx = (e.clientX - r.left - r.width  / 2) / (r.width  / 2);
+    const dy = (e.clientY - r.top  - r.height / 2) / (r.height / 2);
+
+    card.style.transform   = `perspective(900px) rotateY(${dx * 7}deg) rotateX(${-dy * 7}deg) scale(1.01)`;
+    card.style.transition  = 'transform 0.1s ease, border-color 0.3s';
+
+    const mx = ((e.clientX - r.left) / r.width  * 100).toFixed(1);
+    const my = ((e.clientY - r.top)  / r.height * 100).toFixed(1);
+    card.querySelector('.card-shine').style.setProperty('--mx', mx + '%');
+    card.querySelector('.card-shine').style.setProperty('--my', my + '%');
+  });
+
+  card.addEventListener('mouseleave', () => {
+    card.style.transform  = 'perspective(900px) rotateY(0deg) rotateX(0deg) scale(1)';
+    card.style.transition = 'transform 0.5s cubic-bezier(0.22,1,0.36,1), border-color 0.3s';
+  });
+
+  return card;
+}
+
+/* ═══════════════════════════════════════════
+   RENDER
+═══════════════════════════════════════════ */
+function renderFeatured() {
+  const c = document.getElementById('featured-cards');
+  c.innerHTML = '';
+  PRODUCTS.slice(0, 3).forEach(p => c.appendChild(buildCard(p)));
+}
+
+function renderGrid(filter) {
+  const g = document.getElementById('product-grid');
+  g.innerHTML = '';
+  const list = (!filter || filter === 'all')
+    ? PRODUCTS
+    : PRODUCTS.filter(p => p.category === filter);
+  list.forEach(p => g.appendChild(buildCard(p)));
+}
+
+function filterProducts(f, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGrid(f);
+}
+
+/* ═══════════════════════════════════════════
+   ROAD & TRUCK — cursor tracking
+═══════════════════════════════════════════ */
+const truck   = document.getElementById('truck');
+const road    = document.getElementById('road');
+const TRUCK_W = 140;
+
+let truckX    = -(TRUCK_W + 30);  // start off-screen left
+let targetX   = window.innerWidth / 2 - TRUCK_W / 2;
+let prevX     = truckX;
+let inTransit = false;
+
+// Cache wheel & puff elements for live speed updates
+const wheels = truck.querySelectorAll('.truck-wheel');
+const puffs  = truck.querySelectorAll('.truck-puff');
+
+window.addEventListener('mousemove', e => {
+  if (!inTransit) targetX = e.clientX - TRUCK_W / 2;
+});
+
+function truckRAF() {
+  prevX   = truckX;
+  truckX += (targetX - truckX) * (inTransit ? 0.13 : 0.09);
+  truck.style.left = truckX.toFixed(1) + 'px';
+
+  // Speed-reactive: faster cursor = faster wheels & dashes
+  const spd     = Math.abs(truckX - prevX);
+  const wheelDur = Math.max(0.12, 0.75 - spd * 0.025) + 's';
+  const dashDur  = Math.max(0.18, 0.75 - spd * 0.018) + 's';
+  wheels.forEach(w => w.style.animationDuration = wheelDur);
+  road.style.setProperty('--dash-spd', dashDur);
+
+  requestAnimationFrame(truckRAF);
+}
+truckRAF();
+
+/* ═══════════════════════════════════════════
+   ROUTING
+═══════════════════════════════════════════ */
+let current = 'home';
+
+function navigate(page) {
+  if (page === current || inTransit) return;
+
+  const old  = document.getElementById('page-' + current);
+  const next = document.getElementById('page-' + page);
+
+  document.querySelectorAll('.nav-links button').forEach(b => {
+    b.classList.toggle('active', b.dataset.page === page);
+  });
+
+  // 1. Truck drives off right
+  inTransit = true;
+  targetX   = window.innerWidth + TRUCK_W + 60;
+
+  // 2. Old page fades at 280ms (truck is ~85 % off-screen by then)
+  setTimeout(() => {
+    old.classList.remove('active');
+    old.classList.add('exiting');
+    old.addEventListener('animationend', () => old.classList.remove('exiting'), { once: true });
+  }, 280);
+
+  // 3. New page + truck re-entry from left at 620ms
+  setTimeout(() => {
+    next.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (page === 'collections') renderGrid('all');
+
+    // Snap truck to off-screen left, let it glide to centre
+    truckX  = -(TRUCK_W + 30);
+    targetX = window.innerWidth / 2 - TRUCK_W / 2;
+
+    // Resume cursor control once truck has settled (~400 ms)
+    setTimeout(() => { inTransit = false; }, 420);
+  }, 620);
+
+  current = page;
+}
+
+/* ═══════════════════════════════════════════
+   FORM
+═══════════════════════════════════════════ */
+function handleSubmit(e) {
+  e.preventDefault();
+  const btn = document.getElementById('form-submit');
+  btn.textContent = 'Message Sent ✓';
+  btn.style.background = 'var(--gold-light)';
+  btn.disabled = true;
+  e.target.reset();
+  setTimeout(() => {
+    btn.textContent = 'Send Message';
+    btn.style.background = '';
+    btn.disabled = false;
+  }, 3500);
+}
+
+/* ═══════════════════════════════════════════
+   PARTICLES
+═══════════════════════════════════════════ */
+(function() {
+  const canvas = document.getElementById('particle-canvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H;
+  const mouse  = { x: -999, y: -999 };
+  let particles = [];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  class Particle {
+    constructor() { this.init(); }
+    init() {
+      this.x  = Math.random() * W;
+      this.y  = Math.random() * H;
+      this.sz = Math.random() * 1.4 + 0.3;
+      this.bvx = (Math.random() - 0.5) * 0.25;
+      this.bvy = (Math.random() - 0.5) * 0.25;
+      this.vx  = this.bvx;
+      this.vy  = this.bvy;
+      this.a   = Math.random() * 0.35 + 0.05;
+      this.ta  = this.a;
+    }
+    tick() {
+      const dx   = mouse.x - this.x;
+      const dy   = mouse.y - this.y;
+      const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      const pull = Math.max(0, 1 - dist / 160);
+
+      if (pull > 0) {
+        this.vx += (dx / dist) * pull * 0.5;
+        this.vy += (dy / dist) * pull * 0.5;
+        this.ta  = Math.min(0.85, this.a + pull * 0.6);
+      } else {
+        this.vx += (this.bvx - this.vx) * 0.04;
+        this.vy += (this.bvy - this.vy) * 0.04;
+        this.ta  = Math.random() * 0.35 + 0.05;
+      }
+
+      this.a += (this.ta - this.a) * 0.06;
+      this.x += this.vx;
+      this.y += this.vy;
+
+      if (this.x < 0) this.x = W;
+      if (this.x > W) this.x = 0;
+      if (this.y < 0) this.y = H;
+      if (this.y > H) this.y = 0;
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.sz, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(201,168,76,${this.a.toFixed(3)})`;
+      ctx.fill();
+    }
+  }
+
+  function init() {
+    resize();
+    const n = Math.min(140, Math.floor(W * H / 10000));
+    particles = Array.from({ length: n }, () => new Particle());
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => { p.tick(); p.draw(); });
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  window.addEventListener('mouseleave', () => { mouse.x = -999; mouse.y = -999; });
+  window.addEventListener('resize', init);
+
+  init();
+  loop();
+})();
+
+/* ── Boot ── */
+renderFeatured();
+</script>
+</body>
+</html>
